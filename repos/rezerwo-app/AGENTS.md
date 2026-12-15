@@ -34,6 +34,12 @@ User-visible changes usually require checking the tests in `../rezerwo-e2e`.
 
 Do not look up or start the Docker LSP at the beginning of a task. Wait until the participant asks for LSP. Then follow that command, or the Docker instructions in `../../AGENTS.md`. Do not copy those instructions here.
 
+## OpenWiki
+
+When the OpenWiki MCP server is connected, use it whenever you need knowledge about the project or the business (domain rules, policies, definitions, terminology) that the code and `context/` do not answer. Search first (`openwiki_search`), then read only the relevant page and section (`openwiki_read`).
+
+Do not guess business rules and do not take them from Git history, `.docker` service data or a local wiki snapshot. When you use a rule from OpenWiki, cite the wiki, page and section in the plan or answer. Do not register the OpenWiki server yourself; the participant connects it. If it is not connected and you need it, ask the participant to connect it.
+
 ## Week policy
 
 Do not answer the open question in `.plans/REZ-101.md` from Git history, from `.docker` service data, or from a local wiki snapshot. The policy source is only the OpenWiki MCP connection, after the participant asks to add it.
