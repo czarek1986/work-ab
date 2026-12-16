@@ -64,7 +64,10 @@ function parseLevels(rules) {
   for (const line of rules.split('\n')) {
     const cells = line.split('|').slice(1, -1).map((cell) => cell.trim());
     const level = cells[0]?.match(/`triage:(low|medium|high)`/)?.[1];
-    if (level && cells.length >= 3) levels.set(level, { when: cells[1], required: cells[2] });
+    // A level whose requirements name a human review ("Review 1 osoby") always needs a human.
+    if (level && cells.length >= 3) {
+      levels.set(level, { when: cells[1], required: cells[2], humanRequired: /review\s+\d+\s+os/i.test(cells[2]) });
+    }
   }
   if (levels.size !== LEVEL_NAMES.size) throw new TriageUnavailable('Tabela reguł nie opisuje trzech poziomów.');
   return levels;
@@ -159,7 +162,7 @@ async function publish(decision) {
     '',
     decision.humanProbability === undefined
       ? `- **Czy ten PR potrzebuje człowieka przed merge?** Tak (\`review:human\`).`
-      : `- **Czy ten PR potrzebuje człowieka przed merge?** ${decision.needs_human ? 'Tak' : 'Nie'} (\`${labels[1]}\`), prawdopodobieństwo ${percent(decision.humanProbability)}, próg ${percent(HUMAN_THRESHOLD)}.`,
+      : `- **Czy ten PR potrzebuje człowieka przed merge?** ${decision.needs_human ? 'Tak' : 'Nie'} (\`${labels[1]}\`). Jev: ${percent(decision.humanProbability)}, próg ${percent(HUMAN_THRESHOLD)}.${decision.ruleOverride ? ' Reguły wymagają review człowieka na tym poziomie, więc wynik Jev nie wystarcza.' : ''}`,
     `- **Kto ma na niego spojrzeć?** ${plain(decision.required)}`,
     decision.humanProbability === undefined
       ? `- **Jakie ryzyko niesie?** ${plain(decision.reason)}`
@@ -192,7 +195,10 @@ if (pull.state === 'open' && pull.head.sha === event.pull_request.head.sha) {
     const changes = await readChanges();
     if (changes.files.length !== pull.changed_files) throw new TriageUnavailable('Lista zmienionych plików jest niepełna.');
     decision = await askJev(rules, levels, { title: pull.title, body: pull.body?.slice(0, 4_000), ...changes });
-    decision.required = levels.get(decision.level).required;
+    const { required, humanRequired } = levels.get(decision.level);
+    decision.required = required;
+    decision.ruleOverride = humanRequired && !decision.needs_human;
+    decision.needs_human ||= humanRequired;
   } catch (error) {
     // Publish a conservative result without exposing exception details or PR input.
     const reason = error instanceof TriageUnavailable ? error.message : 'Nie udało się ocenić zmian PR-a.';
