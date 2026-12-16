@@ -55,7 +55,7 @@ Przeczytaj opis własnego PR-a jak recenzent. Zapisz, jakiego dowodu brakuje do 
 
 ## 3. Sprawdź testy
 
-Wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie i wykonaj `git push`. Dopisz do PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Wynik dotyczy badanego pliku, nie całego PR-a.
+Wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie. Dopisz do opisu PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Zapisz opis, potem wykonaj `git push`. To push uruchamia triaż, nie sama edycja opisu.
 
 ## 4. Kto musi sprawdzić PR?
 
@@ -65,6 +65,6 @@ Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom 
 
 1. Zostań na tej samej gałęzi. Sprawdź, czy `git status --short` nic nie wypisuje. Uruchom oba widoki i API według [instrukcji](repos/rezerwo-app/tasks/agent-browser.md).
 2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](repos/rezerwo-app/tickets/REZ-210.md).
-3. Sprawdź `git show HEAD` i `pr-opis-REZ-210.md`. Wykonaj `git push`.
-4. Na GitHubie **dopisz** treść pliku na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
+3. Sprawdź `git show HEAD` i `pr-opis-REZ-210.md`. Na GitHubie **dopisz** treść pliku na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
+4. Zapisz opis. Dopiero teraz wykonaj `git push`.
 5. Sprawdź **Checks**, `triage:*` i `review:*` dla całego PR-a. Czy decyzja Jev się zmieniła? Jeśli CI czeka na zgodę, zgłoś to prowadzącemu. Nie włączaj Actions na forku.

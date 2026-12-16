@@ -41,13 +41,13 @@ git apply --check "$PATCH" && git apply "$PATCH"
 
 Powtórz pomiar na tym samym pliku. Przykład kontrolny: [test JS](w3-03-stryker-js.patch) po REZ-206 zmniejszył liczbę ocalałych mutantów z 6 do 4, wykrywając brak wyniku lub utratę długiej nazwy miesiąca. [Testy .NET](w3-03-stryker-dotnet.patch) sprawdzają wyposażenie sal oraz granicę początku dnia przy sprawdzaniu dostępności. Liczby z próby nie zastępują twojego pomiaru.
 
-Zapisz w commicie tylko zmiany w testach z tego ćwiczenia i wykonaj `git push`. Dopisz własne wyniki w sekcji **Stryker** tego samego PR-a. To wynik ćwiczenia, nie dowód działania REZ-206.
+Zapisz w commicie tylko zmiany w testach z tego ćwiczenia. Dopisz własne wyniki w sekcji **Stryker** tego samego PR-a. Zapisz opis i wykonaj `git push`. To wynik ćwiczenia, nie dowód działania REZ-206.
 
 ### Ćwiczenia 4 i 5
 
 W ćwiczeniu 4 zapisz decyzje na papierze. Porównaj je z [regułami](../.github/triage-rules.md) i etykietami Jev. Nie zmieniaj reguł w repozytorium i nie twórz commita.
 
-Do [ćwiczenia 5](../README.md#5-powtórz-cały-przebieg) przejdź na tej samej gałęzi, bez przełączania na stan początkowy. Jeżeli po wykonaniu REZ-210 brakuje `repos/rezerwo-app/pr-opis-REZ-210.md`, utwórz go w edytorze: zapisz tylko zmianę REZ-210, rzeczywiste tytuły obu kart, wynik własnych sprawdzeń i czego nie sprawdzono. Sprawdź plik, wypchnij pracę i ręcznie dopisz tę sekcję na GitHubie do istniejącego opisu. Zachowaj jego wcześniejszą treść i zrzuty.
+Do [ćwiczenia 5](../README.md#5-powtórz-cały-przebieg) przejdź na tej samej gałęzi. Jeżeli po wykonaniu REZ-210 brakuje `repos/rezerwo-app/pr-opis-REZ-210.md`, utwórz go w edytorze. Zapisz zmianę REZ-210, rzeczywiste tytuły obu kart, wynik sprawdzeń i czego nie sprawdzono. Dopisz sekcję na GitHubie. Zachowaj wcześniejszą treść i zrzuty. Zapisz opis i wykonaj `git push`.
 
 ## W2 | Pliki zapasowe
 
