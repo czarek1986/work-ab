@@ -1,0 +1,132 @@
+export const meta = {
+  name: 'zadanie-do-pr',
+  description: 'Zaplanuj zadanie z puli, zaimplementuj je, uruchom lokalne testy, zrób commit i zapisz opis PR-a. Użycie: /zadanie-do-pr REZ-206 lub /zadanie-do-pr REZ-210 pelny',
+  phases: [
+    { title: 'Plan' },
+    { title: 'Implementacja' },
+    { title: 'Test' },
+    { title: 'Poprawka' },
+    { title: 'Dowody' },
+    { title: 'Commit i opis' },
+  ],
+}
+
+const input = args ?? ''
+const text = typeof input === 'string' ? input : Array.isArray(input) ? input.join(' ') : Object.values(input).join(' ')
+const [id = '', mode = '', ...extra] = text.trim().split(/\s+/)
+const ticket = id.toUpperCase()
+if (!/^REZ-(20[1-9]|21[01])$/.test(ticket) || (mode && mode !== 'pelny') || extra.length) {
+  throw new Error('Użycie: /zadanie-do-pr REZ-201..REZ-211 [pelny]')
+}
+const full = mode === 'pelny'
+const branch = `w3/${ticket.toLowerCase()}`
+const file = `tickets/${ticket}.md`
+const body = `pr-opis-${ticket}.md`
+const check = './check.sh all'
+const maxFix = 3
+const local = 'Pracuj z repos/rezerwo-app. Nie przełączaj gałęzi, nie używaj git push ani gh. Nie twórz i nie zmieniaj PR-a, nie scalaj zmian. '
+const noCommit = `${local} Nie twórz commitów. `
+const result = {
+  type: 'object',
+  properties: { ok: { type: 'boolean' }, opis: { type: 'string' } },
+  required: ['ok', 'opis'],
+}
+
+phase('Plan')
+const plan = await agent(
+  noCommit + `Nic nie zapisuj. Zanim przeczytasz ${file}, sprawdź, czy git branch --show-current zwraca ${branch}, ` +
+  'git status --porcelain jest pusty i git rev-parse HEAD oraz git rev-parse --verify refs/heads/w3-start zwracają ten sam SHA. ' +
+  `Jeśli nie, zwróć ok=false i napisz: potrzebna jest czysta, nowa gałąź ${branch} od w3-start; nie zmieniaj gałęzi za uczestnika. ` +
+  `Jeśli tak, przeczytaj ${file} i kod. Zwróć krótki plan, przypadki do sprawdzenia i faktyczny SHA startowy. ` +
+  (full ? 'Wskaż scenariusz zmieniony i kontrolny do sprawdzenia przed i po. ' : '') +
+  (full && ticket !== 'REZ-210'
+    ? 'Zwróć mutation=js lub dotnet tylko wtedy, gdy plan zmienia plik wskazany odpowiednio w tasks/stryker-js.md lub tasks/stryker-dotnet.md albo test, który bezpośrednio sprawdza jego zmieniane zachowanie. W innych przypadkach zwróć nie. '
+    : 'Zwróć mutation=nie. '),
+  { schema: {
+    type: 'object',
+    properties: { ...result.properties, mutation: { type: 'string', enum: ['js', 'dotnet', 'nie'] } },
+    required: [...result.required, 'mutation'],
+  } })
+if (!plan?.ok) throw new Error(plan?.opis ?? 'Plan: agent nie zwrócił wyniku.')
+log(plan.opis)
+const stryker = full && ticket !== 'REZ-210' && plan.mutation !== 'nie' ? `tasks/stryker-${plan.mutation}.md` : ''
+
+// W trybie pełnym dowód „przed” musi powstać zanim agent zmieni kod.
+const browser = async (when) => {
+  phase('Dowody')
+  const evidence = await agent(
+    noCommit + `Zapisz dowód ${when} zmianą dla ${ticket}. Przeczytaj ${file} i tasks/agent-browser.md. ` +
+    'Użyj lokalnej aplikacji i danych testowych: API 5078, pracownik 3000 (ID 1), office manager 3001 (ID 7); nadpisz rolę, jeśli tak mówi ticket. ' +
+    'Nie zatrzymuj cudzych procesów. Jeśli scenariusz zmienia dane, użyj odrębnej bazy testowej i takich samych danych wyjściowych przed i po. Upewnij się, że aplikacja odpowiada sprawdzanej wersji. ' +
+    (ticket === 'REZ-210'
+      ? 'Otwórz obie aplikacje w nazwanej sesji agent-browser bez okna. Dla każdej wykonaj get title i zapisz rzeczywisty tytuł w pliku tekstowym; nie rób zrzutów, bo nie pokazują tytułu karty. '
+      : `Użyj osobnej nazwanej sesji agent-browser bez okna. Wykonaj scenariusz z planu: ${plan.opis}\n` +
+        'Zapisz snapshot i, jeśli pokazuje wynik, niepusty zrzut z selektorem body. ') +
+    `Zapisuj pliki dowodu tylko w ignorowanym .agent-browser-shots/${ticket}/${when}/; zamknij własną sesję. ` +
+    'Nie zmieniaj kodu ani testów. Zwróć fakty: rolę, kroki, oczekiwanie, obserwację i lokalne ścieżki. Jeśli zabrakło danych lub narzędzi, zwróć ok=false z przyczyną. Nie wymyślaj wyniku.',
+    { label: `Przeglądarka: ${when}`, schema: result })
+  return evidence?.ok ? evidence.opis : `Nie sprawdzono: ${evidence?.opis ?? 'agent nie zwrócił wyniku.'}`
+}
+const mutations = async (when) => {
+  phase('Dowody')
+  const evidence = await agent(
+    noCommit + `Przeczytaj ${stryker} i wykonaj opisany tam pomiar ${when} zmianą na jednym wskazanym pliku. ` +
+    (when === 'po' ? 'Najpierw obejrzyj diff względem w3-start. Jeżeli nie zmieniono wskazanego pliku ani testu bezpośrednio sprawdzającego jego zmieniane zachowanie, nie uruchamiaj pomiaru: wynik „przed” nie jest dowodem dla tego PR-a. ' : '') +
+    'Nie wykonuj zadań z laboratorium ani nie zmieniaj kodu czy testów. Uruchom to samo polecenie przed i po. Zwróć faktyczne wyniki: plik, zabite, przeżyły, bez pokrycia i co z tego wynika dla zmiany. ' +
+    'Nie przepisuj pomiaru referencyjnego. Jeśli nie uruchomiono pomiaru, zwróć ok=false i konkretną przyczynę.',
+    { label: `Stryker: ${when}`, schema: result })
+  return evidence?.ok ? evidence.opis : `Nie zmierzono: ${evidence?.opis ?? 'agent nie zwrócił wyniku.'}`
+}
+const before = full ? await browser('przed') : ''
+const mutBefore = stryker ? await mutations('przed') : ''
+
+phase('Implementacja')
+const impl = await agent(
+  noCommit + `Zaimplementuj ${ticket} zgodnie z ${file}. Trzymaj się kontraktu, jeśli ticket go podaje. ` +
+  'Dodaj lub zaktualizuj testy zachowania, jeśli wymaga tego zmiana. Bez zmian poza zadaniem. ' +
+  `Notatka z poprzedniego etapu:\n${plan.opis}\n` +
+  'Ograniczenie do planowania nie obowiązuje w tym kroku. Sprawdź zmianę w git diff. Zwróć ok=true tylko po rzeczywistej implementacji. Jeżeli nie możesz zapisać zmiany, zwróć ok=false z przyczyną.',
+  { schema: result })
+if (!impl?.ok) throw new Error(impl?.opis ?? 'Implementacja: agent nie zwrócił wyniku.')
+
+const runTests = async () => {
+  phase('Test')
+  const test = await agent(
+    noCommit + `Uruchom dokładnie ${check}. Nie poprawiaj plików. Zwróć rzeczywisty kod wyjścia i podsumowanie. ` +
+    'Jeśli nie da się uruchomić sprawdzenia z powodu środowiska lub braku zależności, zwróć blocked=true i opisz przyczynę.',
+    { schema: {
+      type: 'object',
+      properties: { exitCode: { type: 'integer' }, blocked: { type: 'boolean' }, opis: { type: 'string' } },
+      required: ['exitCode', 'blocked', 'opis'],
+    } })
+  if (!test || test.blocked) throw new Error(test?.opis ?? 'Test: agent nie zwrócił wyniku.')
+  return test
+}
+let test = await runTests()
+for (let retry = 1; test.exitCode !== 0 && retry <= maxFix; retry++) {
+  phase('Poprawka')
+  log(`Nie przeszły sprawdzenia. Poprawka ${retry}/${maxFix}.`)
+  const fix = await agent(
+    noCommit + `Popraw przyczynę niepowodzenia w ${ticket}:\n${test.opis}\nNie osłabiaj testów.`,
+    { label: `Poprawka ${retry}`, schema: result })
+  if (!fix?.ok) throw new Error(fix?.opis ?? 'Poprawka: agent nie zwrócił wyniku.')
+  test = await runTests()
+}
+if (test.exitCode !== 0) throw new Error(`Sprawdzenia nie przeszły po ${maxFix} poprawkach:\n${test.opis}`)
+
+const after = full ? await browser('po') : ''
+const mutAfter = stryker ? await mutations('po') : ''
+phase('Commit i opis')
+const done = await agent(
+  local + `Sprawdź, że nadal jesteś na ${branch}. Jeżeli tak, dodaj do indeksu wyłącznie pliki zadania i zrób jeden lokalny commit. ` +
+  `Nie dodawaj zrzutów, plików .env ani opisu do commita. Po udanym commicie zapisz ${body}. ` +
+  `Napisz po polsku: co się zmieniło, wynik ${check} i co sprawdzono w działaniu. Wskaż faktyczne SHA przed i po. ` +
+  `Wynik lokalnych sprawdzeń: ${test.opis}\n` +
+  (full
+    ? `Dowód z przeglądarki — porównaj fakty przed i po, podaj kroki oraz lokalne ścieżki (nie wstawiaj zmyślonych linków):\nPrzed: ${before}\nPo: ${after}\n` +
+      (stryker ? `Stryker — jeśli cel jest związany ze zmianą, porównaj pomiary; w przeciwnym razie nie cytuj pomiarów:\nPrzed: ${mutBefore}\nPo: ${mutAfter}\n` : 'Stryker: nie dotyczy; brak zmiany zachowania badanego przez cele laboratorium.\n')
+    : 'Napisz wprost, że tryb podstawowy nie sprawdzał przeglądarki ani mutacji.\n') +
+  'Zwróć ok=true tylko po udanym commicie i zapisaniu opisu. Podaj SHA i ścieżkę opisu. Publikacja należy do uczestnika.',
+  { schema: result })
+if (!done?.ok) throw new Error(done?.opis ?? 'Commit i opis: agent nie zwrócił wyniku.')
+return done.opis

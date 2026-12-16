@@ -1,6 +1,6 @@
 # Reguły triażu PR - ćwiczenie 4
 
-W ćwiczeniu 4 edytuj te reguły i porównaj decyzje na przykładowych PR-ach. Workflow czyta reguły z gałęzi bazowej, więc ich zmiana w samym PR-ze nie zmienia jeszcze oceny.
+W ćwiczeniu 4 zaproponuj zmianę jednej reguły. Oceń PR przed zmianą i po niej. Nie musisz edytować pliku. Automat czyta reguły z `main`.
 
 | Poziom | Kiedy stosować | Co jest wymagane przed merge |
 | --- | --- | --- |
@@ -10,10 +10,10 @@ W ćwiczeniu 4 edytuj te reguły i porównaj decyzje na przykładowych PR-ach. W
 
 Jeśli PR łączy zmiany o różnych poziomach ryzyka, wybierz najwyższy poziom. Zmiana i jej testy nie stanowią kilku modułów.
 
-## Trzy pytania Jev
+## Jak czytać wynik
 
-1. Czy ten PR potrzebuje człowieka przed merge?
-2. Kto ma na niego spojrzeć?
-3. Jakie ryzyko niesie?
+1. Jev ocenia, czy PR wymaga człowieka. Od 50% obowiązuje `review:human`.
+2. Jev osobno wybiera poziom ryzyka. Wymagania z tabeli mają pierwszeństwo. Przy średnim i wysokim ryzyku zawsze potrzebujesz człowieka.
+3. `review:ai` nie oznacza zatwierdzenia. Jeśli Jev nie odpowie, automat wymaga dwóch osób i oznacza PR jako `triage:high`.
 
 Źródło inspiracji: [Solving code review at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic).

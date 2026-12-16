@@ -20,6 +20,6 @@ npx agent-browser skills get core
 
 Przewodnik opisuje sesje, migawki drzewa dostępności i oczekiwanie na elementy. Wczytaj tylko potrzebną część instrukcji, np. `npx agent-browser skills get core --ref commands`. Do swobodnej eksploracji użyj `npx agent-browser skills get dogfood`.
 
-Uruchamiaj przeglądarkę w tle, bez `--headed`. Używaj osobnej nazwanej sesji dla każdego przebiegu i zamknij ją poleceniem `npx agent-browser --session NAZWA close`. Zrzut zapisuj z jawnym selektorem `body`, np. `npx agent-browser --session NAZWA screenshot body .agent-browser-shots/wynik.png`, i sprawdź, czy plik powstał.
+Uruchamiaj przeglądarkę w tle, bez `--headed`. Używaj osobnej nazwanej sesji dla każdego przebiegu i zamknij ją poleceniem `npx agent-browser --session NAZWA close`. Podaj selektor przed ścieżką zrzutu. Dla całej strony użyj `body`, dla tabeli wybierz tylko tę tabelę. Sprawdź, czy plik powstał.
 
 Instrukcja ćwiczenia: [tasks/agent-browser.md](../../../tasks/agent-browser.md).
