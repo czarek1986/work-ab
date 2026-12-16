@@ -60,12 +60,18 @@ public class RoomsController(Db db, TimeProvider time) : ControllerBase
         {
             var zone = TimeZoneInfo.FindSystemTimeZoneById(office.time_zone);
             var (start, end) = BookingWeek.Current(now, zone);
+            // Stored timestamps can use different ISO formats. The week bounds are whole seconds.
             var rows = await c.QueryAsync<(long room_id, long count)>(
                 "SELECT b.room_id,COUNT(*) FROM bookings b JOIN rooms r ON r.id=b.room_id "
                     + "WHERE r.office_id=@office AND b.status='confirmed' "
-                    + "AND b.starts_at_utc >= @start AND b.starts_at_utc < @end "
+                    + "AND unixepoch(b.starts_at_utc) >= @start AND unixepoch(b.starts_at_utc) < @end "
                     + "GROUP BY b.room_id",
-                new { office = office.id, start, end }
+                new
+                {
+                    office = office.id,
+                    start = new DateTimeOffset(start).ToUnixTimeSeconds(),
+                    end = new DateTimeOffset(end).ToUnixTimeSeconds(),
+                }
             );
             foreach (var row in rows)
                 counts[(int)row.room_id] = (int)row.count;

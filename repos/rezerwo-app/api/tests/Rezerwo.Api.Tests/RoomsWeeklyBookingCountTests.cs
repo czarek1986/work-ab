@@ -161,6 +161,28 @@ public sealed class RoomsWeeklyBookingCountTests
         Assert.That(await client.GetStringAsync("/bookings?mine=true"), Does.Not.Contain(Field));
     }
 
+    [TestCase("2026-03-23T04:59:59.9999999Z", 0)]
+    [TestCase("2026-03-23T05:00:00Z", 1)]
+    [TestCase("2026-03-23 05:00:00", 1)]
+    [TestCase("2026-03-23T06:00:00+01:00", 1)]
+    [TestCase("2026-03-30T03:59:59.9999999Z", 1)]
+    [TestCase("2026-03-30T04:00:00Z", 0)]
+    [TestCase("2026-03-30T06:00:00+02:00", 0)]
+    public async Task Stored_timestamps_are_compared_as_instants(string start, int expected)
+    {
+        using var app = new ApiFactory();
+        using var client = CreateClient(app);
+        await ReplaceBookings(
+            app,
+            new { room = 1, start, end = "2026-03-30T08:00:00Z", status = "confirmed" }
+        );
+        app.Clock.AdjustTime(DateTimeOffset.Parse("2026-03-25T12:00:00Z"));
+
+        var counts = await Counts(client, "/rooms?officeId=1");
+
+        Assert.That(counts[1], Is.EqualTo(expected));
+    }
+
     private static HttpClient CreateClient(ApiFactory app)
     {
         var client = app.CreateClient();
