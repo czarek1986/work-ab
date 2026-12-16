@@ -6,7 +6,7 @@ Przed pracą przeczytaj [README warsztatu](README.md) i instrukcje w odpowiednim
 
 REZ-101 i jego plany w `repos/rezerwo-app/.plans/` opisują ukończone zadanie z W2. Nie przeglądaj `backup/`, chyba że uczestnik wyraźnie o to poprosi.
 
-W W3 pracuj na osobnej gałęzi własnego forka dla każdego zadania. Uczestnik sam otwiera szkic PR-a do `jploskonka/work-ab:main` poleceniem `gh pr create --draft` zgodnie z README. Nie scalaj PR-a. Sprawdzaj Rooms CI na karcie **Checks**. Grader W2 nie działa.
+W W3 uczestnik pracuje samodzielnie na jednej gałęzi forka. Kontynuuj od poprzedniego ćwiczenia. Nie przełączaj gałęzi i nie cofaj pracy. Na prośbę uczestnika uzupełnij tylko brakujący krok według `backup/README.md`. Uczestnik otwiera jeden szkic PR-a do `jploskonka/work-ab:main` i dopisuje kolejne wyniki do jego opisu. Nie publikuj ani nie scalaj zmian. Grader W2 nie działa.
 
 W W3 uruchamiaj aplikację z `repos/rezerwo-app` zgodnie z [instrukcją](repos/rezerwo-app/tasks/agent-browser.md). Docker i OpenWiki nie są potrzebne.
 

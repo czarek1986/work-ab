@@ -26,7 +26,7 @@ The three projects are inline copies in this checkout. They are not clones to sy
 - `../rezerwo-e2e` - end-to-end tests.
 - `../rezerwo-reports` - report definitions.
 
-Do not fetch, pull, or push the original Rezerwo project repositories. Follow [the W3 instructions](../../AGENTS.md) for fork branches and draft PRs. Do not refresh a local wiki snapshot. If OpenWiki is needed, wait until the participant connects MCP.
+Do not fetch, pull, or push the original Rezerwo project repositories. Follow [the W3 instructions](../../AGENTS.md): keep the participant's current branch and single draft PR across exercises. Do not refresh a local wiki snapshot. If OpenWiki is needed, wait until the participant connects MCP.
 
 User-visible changes usually require checking the tests in `../rezerwo-e2e`.
 

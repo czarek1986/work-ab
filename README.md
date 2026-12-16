@@ -1,6 +1,6 @@
 # W3 A/B | Od zadania do decyzji o PR-ze
 
-Pracujesz samodzielnie na swoim forku. Otworzysz dwa szkice PR. Pierwszy uzupełnisz o dowód z przeglądarki. W drugim workflow sam zbierze dowody. Nie scalaj PR-ów.
+Pracujesz samodzielnie. **Jedna gałąź, jeden szkic PR-a przez cały warsztat.** Kontynuuj od wyniku poprzedniego ćwiczenia. Jeśli czegoś brakuje, uzupełnij tylko ten krok z [backup/](backup/README.md). Nie scalaj PR-a.
 
 ## Start
 
@@ -14,8 +14,7 @@ gh auth setup-git
 git clone https://github.com/$(gh api user --jq .login)/work-ab.git work-ab-w3
 cd work-ab-w3
 git fetch https://github.com/jploskonka/work-ab.git main
-git branch w3-start FETCH_HEAD
-git switch -c w3/rez-206 w3-start
+git switch -c w3 FETCH_HEAD
 cd repos/rezerwo-app
 npm ci
 npm --prefix web ci
@@ -25,39 +24,38 @@ npx agent-browser install
 
 W każdym terminalu pracuj z `repos/rezerwo-app`. [Zadania REZ-201 do REZ-211](repos/rezerwo-app/tickets) pochodzą z [puli W3](https://github.com/matwiatrzyk/w3-ab/issues). Poniżej przejdziesz przez dwa z nich.
 
-## 1. Otwórz pierwszy PR
+## 1. Otwórz szkic PR-a
 
 Przeczytaj [REZ-206](repos/rezerwo-app/tickets/REZ-206.md). Uruchom `claude` w terminalu. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Zatwierdzaj tylko polecenia, które rozumiesz.
 
-**Jeśli workflow się zatrzyma:** nie zaczynaj od nowa na zmienionej gałęzi. Sprawdź `git status` i `git diff w3-start`. Dokończ zadanie z Claude. Uruchom `./check.sh all` w terminalu. Po sukcesie zapisz zmiany w lokalnym commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
+**Jeśli workflow się zatrzyma:** sprawdź `git status` i `git diff HEAD`. Dokończ zadanie z Claude lub skorzystaj z [backup/](backup/README.md). Uruchom `./check.sh all`. Po sukcesie zapisz zmiany w commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
 
 ### Publikacja
 
-Sprawdź zmiany, wyniki testów i opis. W ćwiczeniu 5 zmień `ID` na `REZ-210`.
+Sprawdź ostatni commit, wyniki testów i opis.
 
 ```bash
-ID=REZ-206
 git status --short
-git diff w3-start...HEAD
-cat "pr-opis-$ID.md"
+git show HEAD
+cat pr-opis-REZ-206.md
 ```
 
-Jeśli akceptujesz wynik, opublikuj szkic w tym samym terminalu:
+Opublikuj szkic **tylko raz**. Zachowaj jego adres.
 
 ```bash
 git push -u origin HEAD
-gh pr create --draft --repo jploskonka/work-ab --base main --head "$(gh api user --jq .login):$(git branch --show-current)" --title "$ID" --body-file "pr-opis-$ID.md"
+gh pr create --draft --repo jploskonka/work-ab --base main --head "$(gh api user --jq .login):$(git branch --show-current)" --title "W3: Rezerwo" --body-file pr-opis-REZ-206.md
 ```
 
 Przeczytaj opis własnego PR-a jak recenzent. Zapisz, jakiego dowodu brakuje do zatwierdzenia zmiany.
 
 ## 2. Pokaż zmianę
 
-[Sprawdź panel managera w agent-browser](repos/rezerwo-app/tasks/agent-browser.md). Dodaj wyniki dla Warszawy i Lizbony do tego samego PR-a. Zatrzymaj serwery przed zmianą gałęzi.
+[Sprawdź panel managera w agent-browser](repos/rezerwo-app/tasks/agent-browser.md). Dodaj wyniki dla Warszawy i Lizbony do opisu PR-a. Zatrzymaj serwery przed testami.
 
 ## 3. Sprawdź testy
 
-Na osobnej gałęzi `git switch -c w3/testy w3-start` wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Zmień tylko testy. Porównaj dwa pomiary. Zapisz testy w lokalnym commicie. Nie otwieraj PR-a z tego ćwiczenia.
+Wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie i wykonaj `git push`. Dopisz do PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Wynik dotyczy badanego pliku, nie całego PR-a.
 
 ## 4. Kto musi sprawdzić PR?
 
@@ -65,6 +63,8 @@ Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom 
 
 ## 5. Powtórz cały przebieg
 
-1. Wykonaj `git switch -c w3/rez-210 w3-start`. Uruchom oba widoki i API zgodnie z [instrukcją](repos/rezerwo-app/tasks/agent-browser.md).
-2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](repos/rezerwo-app/tickets/REZ-210.md). Czy testy mutacyjne mają tu sens?
-3. Wróć do [publikacji](#publikacja) z `ID=REZ-210`. Sprawdź **Checks**, `triage:*` i `review:*`. Jeśli CI czeka na zgodę, zgłoś to prowadzącemu. Nie włączaj Actions na forku.
+1. Zostań na tej samej gałęzi. Sprawdź, czy `git status --short` nic nie wypisuje. Uruchom oba widoki i API według [instrukcji](repos/rezerwo-app/tasks/agent-browser.md).
+2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](repos/rezerwo-app/tickets/REZ-210.md).
+3. Sprawdź `git show HEAD` i `pr-opis-REZ-210.md`. Wykonaj `git push`.
+4. Na GitHubie **dopisz** treść pliku na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
+5. Sprawdź **Checks**, `triage:*` i `review:*` dla całego PR-a. Czy decyzja Jev się zmieniła? Jeśli CI czeka na zgodę, zgłoś to prowadzącemu. Nie włączaj Actions na forku.

@@ -19,7 +19,6 @@ if (!/^REZ-(20[1-9]|21[01])$/.test(ticket) || (mode && mode !== 'pelny') || extr
   throw new Error('Użycie: /zadanie-do-pr REZ-201..REZ-211 [pelny]')
 }
 const full = mode === 'pelny'
-const branch = `w3/${ticket.toLowerCase()}`
 const file = `tickets/${ticket}.md`
 const body = `pr-opis-${ticket}.md`
 const check = './check.sh all'
@@ -34,20 +33,22 @@ const result = {
 
 phase('Plan')
 const plan = await agent(
-  noCommit + `Nic nie zapisuj. Zanim przeczytasz ${file}, sprawdź, czy git branch --show-current zwraca ${branch}, ` +
-  'git status --porcelain jest pusty i git rev-parse HEAD oraz git rev-parse --verify refs/heads/w3-start zwracają ten sam SHA. ' +
-  `Jeśli nie, zwróć ok=false i napisz: potrzebna jest czysta, nowa gałąź ${branch} od w3-start; nie zmieniaj gałęzi za uczestnika. ` +
-  `Jeśli tak, przeczytaj ${file} i kod. Zwróć krótki plan, przypadki do sprawdzenia i faktyczny SHA startowy. ` +
+  noCommit + 'Nic nie zapisuj. Zwróć nazwę bieżącej gałęzi (git branch --show-current) i SHA (git rev-parse HEAD). ' +
+  'Jeśli nie ma bieżącej gałęzi, pracujesz na main lub git status --porcelain zwraca zmiany, zwróć ok=false i opisz problem. ' +
+  `Kontynuuj od bieżącego commita, także po odtworzeniu kroku z backup/. Przeczytaj ${file} i kod. Zwróć plan i przypadki do sprawdzenia. ` +
   (full ? 'Wskaż scenariusz zmieniony i kontrolny do sprawdzenia przed i po. ' : '') +
   (full && ticket !== 'REZ-210'
     ? 'Zwróć mutation=js lub dotnet tylko wtedy, gdy plan zmienia plik wskazany odpowiednio w tasks/stryker-js.md lub tasks/stryker-dotnet.md albo test, który bezpośrednio sprawdza jego zmieniane zachowanie. W innych przypadkach zwróć nie. '
     : 'Zwróć mutation=nie. '),
   { schema: {
     type: 'object',
-    properties: { ...result.properties, mutation: { type: 'string', enum: ['js', 'dotnet', 'nie'] } },
-    required: [...result.required, 'mutation'],
+    properties: { ...result.properties, branch: { type: 'string' }, sha: { type: 'string' }, mutation: { type: 'string', enum: ['js', 'dotnet', 'nie'] } },
+    required: [...result.required, 'branch', 'sha', 'mutation'],
   } })
 if (!plan?.ok) throw new Error(plan?.opis ?? 'Plan: agent nie zwrócił wyniku.')
+if (!plan.branch || plan.branch === 'main' || !/^[0-9a-f]{40}$/.test(plan.sha)) {
+  throw new Error('Zacznij na swojej gałęzi warsztatowej. Sprawdź git status.')
+}
 log(plan.opis)
 const stryker = full && ticket !== 'REZ-210' && plan.mutation !== 'nie' ? `tasks/stryker-${plan.mutation}.md` : ''
 
@@ -72,7 +73,7 @@ const mutations = async (when) => {
   phase('Dowody')
   const evidence = await agent(
     noCommit + `Przeczytaj ${stryker} i wykonaj opisany tam pomiar ${when} zmianą na jednym wskazanym pliku. ` +
-    (when === 'po' ? 'Najpierw obejrzyj diff względem w3-start. Jeżeli nie zmieniono wskazanego pliku ani testu bezpośrednio sprawdzającego jego zmieniane zachowanie, nie uruchamiaj pomiaru: wynik „przed” nie jest dowodem dla tego PR-a. ' : '') +
+    (when === 'po' ? `Sprawdź git diff ${plan.sha}. Jeżeli bieżące zadanie nie zmienia wskazanego pliku ani testu jego zachowania, pomiń pomiar. ` : '') +
     'Nie wykonuj zadań z laboratorium ani nie zmieniaj kodu czy testów. Uruchom to samo polecenie przed i po. Zwróć faktyczne wyniki: plik, zabite, przeżyły, bez pokrycia i co z tego wynika dla zmiany. ' +
     'Nie przepisuj pomiaru referencyjnego. Jeśli nie uruchomiono pomiaru, zwróć ok=false i konkretną przyczynę.',
     { label: `Stryker: ${when}`, schema: result })
@@ -119,8 +120,9 @@ const after = full ? await browser('po') : ''
 const mutAfter = stryker ? await mutations('po') : ''
 phase('Commit i opis')
 const done = await agent(
-  local + `Sprawdź, że nadal jesteś na ${branch}. Jeżeli tak, dodaj do indeksu wyłącznie pliki zadania i zrób jeden lokalny commit. ` +
-  `Nie dodawaj zrzutów, plików .env ani opisu do commita. Po udanym commicie zapisz ${body}. ` +
+  local + `Sprawdź git branch --show-current i git rev-parse HEAD. Przerwij bez commita, jeśli gałąź różni się od ${plan.branch} lub HEAD różni się od ${plan.sha}. ` +
+  'Dodaj do indeksu wyłącznie pliki bieżącego zadania i zrób jeden lokalny commit. ' +
+  `Nie dodawaj zrzutów, plików .env ani opisu do commita. Po udanym commicie zapisz w ${body} tylko sekcję „## ${ticket}” do dopisania do wspólnego opisu PR-a. Nie zmieniaj wcześniejszych opisów. ` +
   `Napisz po polsku: co się zmieniło, wynik ${check} i co sprawdzono w działaniu. Wskaż faktyczne SHA przed i po. ` +
   `Wynik lokalnych sprawdzeń: ${test.opis}\n` +
   (full

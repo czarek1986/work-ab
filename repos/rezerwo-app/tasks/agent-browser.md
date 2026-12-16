@@ -25,7 +25,7 @@ NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=1 npm --prefix web run dev --worksp
 > Otwórz http://localhost:3001 w nowej sesji agent-browser. W Warszawie porównaj termin sali Wisła z tabelą rezerwacji. Przełącz biuro na Lizbonę. Sprawdź każdą salę. Porównaj wyniki z tickets/REZ-206.md. Utwórz katalog .agent-browser-shots/. W każdym biurze zapisz zrzut samej tabeli sal, np. `screenshot '.grid > :first-child table' .agent-browser-shots/warszawa.png`. Sprawdź oba pliki. Nie zmieniaj danych.
 
 3. Na świeżej bazie w Warszawie Wisła ma jutro rezerwację od 10:00 do 11:00 czasu biura. W Lizbonie każda sala ma wartość „brak”. Jeśli wynik jest inny, opisz różnicę.
-4. W GitHubie edytuj opis pierwszego PR-a. Dodaj sekcję **Dowód z przeglądarki**. Podaj rolę, kroki, oczekiwany wynik i wynik rzeczywisty. Przeciągnij oba obrazy do opisu. Sprawdź podgląd.
+4. Na GitHubie dopisz do opisu PR-a sekcję **Dowód z przeglądarki**. Podaj rolę, kroki, oczekiwany wynik i wynik rzeczywisty. Przeciągnij oba obrazy do opisu. Sprawdź podgląd.
 
 ## REZ-210 | Tytuły kart
 
