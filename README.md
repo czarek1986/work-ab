@@ -1,6 +1,6 @@
 # W3 A/B | Od zadania do decyzji o PR-ze
 
-Otworzysz dwa szkice PR. Pierwszy uzupełnisz o dowód z przeglądarki. W drugim workflow sam zbierze dowody. Nie scalaj PR-ów.
+Pracujesz samodzielnie na swoim forku. Otworzysz dwa szkice PR. Pierwszy uzupełnisz o dowód z przeglądarki. W drugim workflow sam zbierze dowody. Nie scalaj PR-ów.
 
 ## Start
 
@@ -49,7 +49,7 @@ git push -u origin HEAD
 gh pr create --draft --repo jploskonka/work-ab --base main --head "$(gh api user --jq .login):$(git branch --show-current)" --title "$ID" --body-file "pr-opis-$ID.md"
 ```
 
-W parze przeczytajcie opis. Jakiego dowodu brakuje do zatwierdzenia zmiany?
+Przeczytaj opis własnego PR-a jak recenzent. Zapisz, jakiego dowodu brakuje do zatwierdzenia zmiany.
 
 ## 2. Pokaż zmianę
 
@@ -61,7 +61,7 @@ Na osobnej gałęzi `git switch -c w3/testy w3-start` wybierz [JS](repos/rezerwo
 
 ## 4. Kto musi sprawdzić PR?
 
-Najpierw oceń trzy zmiany od prowadzącego bez etykiet. Dla każdej wybierz poziom ryzyka i liczbę osób do review. Porównaj decyzje z [regułami](.github/triage-rules.md) i etykietami Jev. Zaproponuj jedną zmianę reguły. Sprawdź ją na PR-ze innej pary.
+Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom ryzyka i wymaganą liczbę recenzentów. Porównaj swoje decyzje z [regułami](.github/triage-rules.md) i etykietami Jev. Zmień jedną regułę na papierze. Czy zmienia ona ocenę twojego PR-a z ćwiczenia 1?
 
 ## 5. Powtórz cały przebieg
 
