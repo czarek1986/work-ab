@@ -12,6 +12,7 @@ node_modules/
 /.agent-browser-shots/
 coverage/
 TestResults/
+StrykerOutput/
 *.user
 *.suo
 .DS_Store
