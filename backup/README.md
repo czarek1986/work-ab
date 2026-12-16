@@ -13,13 +13,16 @@ Zostań na swojej gałęzi `w3`. Zachowaj własne zmiany, commity i opis PR-a. N
 
 Jeśli brakuje całej zmiany REZ-206, sprawdź i nałóż [patch REZ-206](w3-01-rez-206.patch):
 
-```bash
+W PowerShell lub Bash wykonaj polecenia po kolei. Jeśli `git status` pokazuje zmiany lub `--check` zgłasza błąd, zatrzymaj się przed ostatnim poleceniem.
+
+```sh
 cd "$(git rev-parse --show-toplevel)"
 git status --short
-git apply --check backup/w3-01-rez-206.patch && git apply backup/w3-01-rez-206.patch
+git apply --check backup/w3-01-rez-206.patch
+git apply backup/w3-01-rez-206.patch
 ```
 
-Jeśli masz już część zmiany lub `git apply --check` zwróci błąd, otwórz patch i przenieś ręcznie tylko brakujące fragmenty. Nie nadpisuj działającego rozwiązania. Następnie w `repos/rezerwo-app` uruchom `./check.sh all` i zapisz brakujące zmiany w commicie.
+Jeśli masz już część zmiany lub `git apply --check` zwróci błąd, otwórz patch i przenieś ręcznie tylko brakujące fragmenty. Nie nadpisuj działającego rozwiązania. W `repos/rezerwo-app` uruchom `.\check.ps1 all` w PowerShell lub `./check.sh all` w Bash. Zapisz brakujące zmiany w commicie.
 
 Jeśli nie masz jeszcze szkicu ani pliku `repos/rezerwo-app/pr-opis-REZ-206.md`, utwórz ten plik w edytorze. Wpisz, co zmienia się w tabeli „Sale biura”, wynik **twojego** sprawdzenia i czego nie sprawdzono. Nie zastępuj istniejącego pliku. Przeczytaj opis i skorzystaj z [publikacji](../README.md#publikacja) tylko wtedy, gdy nie masz jeszcze szkicu. Jeśli szkic już istnieje, wypchnij tylko ewentualne nowe commity na tę samą gałąź.
 
@@ -33,10 +36,12 @@ Wykonaj [sprawdzenie REZ-206](../repos/rezerwo-app/tasks/agent-browser.md#rez-20
 
 Użyj instrukcji [JS](../repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](../repos/rezerwo-app/tasks/stryker-dotnet.md). Zrób pomiar **przed** zmianą testu. Jeśli brakuje ci testu, możesz użyć jednego z patchy poniżej. Patch JS korzysta z testów już uzupełnionych przez REZ-206. Jeśli rozwiązałeś REZ-206 inaczej, przenieś w razie potrzeby tylko import `formatDate` i test formatu daty do swojego pliku.
 
-```bash
+Dla .NET zamień `js` na `dotnet` w obu poleceniach. Jeśli `--check` zgłosi błąd, nie wykonuj ostatniego polecenia.
+
+```sh
 cd "$(git rev-parse --show-toplevel)"
-PATCH=backup/w3-03-stryker-js.patch  # albo backup/w3-03-stryker-dotnet.patch
-git apply --check "$PATCH" && git apply "$PATCH"
+git apply --check backup/w3-03-stryker-js.patch
+git apply backup/w3-03-stryker-js.patch
 ```
 
 Powtórz pomiar na tym samym pliku. Przykład kontrolny: [test JS](w3-03-stryker-js.patch) po REZ-206 zmniejszył liczbę ocalałych mutantów z 6 do 4, wykrywając brak wyniku lub utratę długiej nazwy miesiąca. [Testy .NET](w3-03-stryker-dotnet.patch) sprawdzają wyposażenie sal oraz granicę początku dnia przy sprawdzaniu dostępności. Liczby z próby nie zastępują twojego pomiaru.

@@ -1,20 +1,27 @@
 # agent-browser | Pokaż wynik
 
-Uruchom każde polecenie w osobnym terminalu Bash z `repos/rezerwo-app`. Do REZ-206 wystarczą API i panel. Do REZ-210 uruchom też widok pracownika.
+Otwórz terminale w `repos/rezerwo-app`. Na Windows użyj PowerShell. Jeśli system blokuje `npm.ps1` lub `npx.ps1`, wpisz `npm.cmd` lub `npx.cmd` zamiast `npm` lub `npx`.
 
-```bash
-# API - port 5078, dane testowe
+**Ćw. 2, terminal 1:** uruchom API na porcie 5078.
+
+```sh
 dotnet run --project api/src/Rezerwo.Api
 ```
 
-```bash
-# Panel managera - port 3001
-NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=7 npm --prefix web run dev --workspace @rezerwo/admin -- -p 3001
+**Ćw. 2, terminal 2:** uruchom panel managera na porcie 3001.
+
+PowerShell:
+
+```powershell
+$env:NEXT_PUBLIC_API_MODE = 'api'
+$env:NEXT_PUBLIC_USER_ID = '7'
+npm.cmd --prefix web run dev --workspace '@rezerwo/admin' -- -p 3001
 ```
 
+Bash:
+
 ```bash
-# Widok pracownika - port 3000
-NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=1 npm --prefix web run dev --workspace @rezerwo/booking -- -p 3000
+NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=7 npm --prefix web run dev --workspace @rezerwo/admin -- -p 3001
 ```
 
 ## REZ-206 | Panel managera
@@ -29,11 +36,19 @@ NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=1 npm --prefix web run dev --worksp
 
 ## REZ-210 | Tytuły kart
 
-Przed uruchomieniem workflow sprawdź, czy obie strony działają. Po zmianie porównaj `get title` z tabelą w zadaniu. Zrzut strony nie pokazuje tytułu karty.
+Zatrzymaj API i panel z ćw. 2 (`Ctrl+C`). Do sprawdzenia tytułów nie potrzebujesz API. Otwórz dwa nowe terminale. W każdym uruchom jeden widok:
 
-Jeśli port 3000 jest zajęty, do sprawdzenia samych tytułów uruchom `npm --prefix web run dev --workspace @rezerwo/booking -- -p 3002` bez API. Użyj portu 3002 w poleceniach i podaj go Claude.
+```sh
+npm --prefix web run dev --workspace '@rezerwo/booking' -- -p 3000
+```
 
-```bash
+```sh
+npm --prefix web run dev --workspace '@rezerwo/admin' -- -p 3001
+```
+
+W trzecim terminalu sprawdź tytuły przed zmianą i po niej. Jeśli port 3000 jest zajęty, użyj 3002 w poleceniach i podaj ten port Claude. Zrzut strony nie pokazuje tytułu karty.
+
+```sh
 npx agent-browser open http://localhost:3000
 npx agent-browser get title
 npx agent-browser open http://localhost:3001

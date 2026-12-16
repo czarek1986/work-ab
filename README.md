@@ -4,45 +4,66 @@ Pracujesz samodzielnie. **Jedna gałąź, jeden szkic PR-a przez cały warsztat.
 
 ## Start
 
-Użyj Bash (na Windows: Git Bash), Git, GitHub CLI, `jq`, Node.js 24 z npm, .NET SDK 10 i Claude Code z [Dynamic workflows](https://code.claude.com/docs/en/workflows). Na planie Pro włącz tę opcję w `/config`.
+**Windows:** otwórz PowerShell w krótkiej ścieżce, np. `C:\dev`. Zainstaluj Git for Windows z Git Bash. Nie potrzebujesz WSL. **macOS/Linux:** użyj Bash.
+
+Potrzebujesz GitHub CLI (`gh`), `jq`, Node.js 24 z npm, .NET SDK 10 i Claude Code z [Dynamic workflows](https://code.claude.com/docs/en/workflows). Na planie Pro włącz tę opcję w `/config`.
 
 [Utwórz fork](https://github.com/jploskonka/work-ab/fork) albo użyj forka z W2. Jeśli fork ma inną nazwę, zmień `work-ab.git` w `git clone`. Pobierz stan warsztatu bez zmiany swojej gałęzi `main`:
 
-```bash
+Wykonaj raz w PowerShell lub Bash:
+
+```sh
 gh auth login
 gh auth setup-git
-git clone https://github.com/$(gh api user --jq .login)/work-ab.git work-ab-w3
+git clone "https://github.com/$(gh api user --jq .login)/work-ab.git" work-ab-w3
 cd work-ab-w3
 git fetch https://github.com/jploskonka/work-ab.git main
 git switch -c w3 FETCH_HEAD
 cd repos/rezerwo-app
+```
+
+**Windows (PowerShell):**
+
+```powershell
+npm.cmd ci
+npm.cmd --prefix web ci
+npx.cmd agent-browser install
+.\check.ps1 all
+```
+
+**macOS/Linux lub Git Bash:**
+
+```bash
 npm ci
 npm --prefix web ci
 npx agent-browser install
 ./check.sh all
 ```
 
-W każdym terminalu pracuj z `repos/rezerwo-app`. [Zadania REZ-201 do REZ-211](repos/rezerwo-app/tickets) pochodzą z [puli W3](https://github.com/matwiatrzyk/w3-ab/issues). Poniżej przejdziesz przez dwa z nich.
+Jeśli polityka firmy blokuje pliki `.ps1`, użyj Git Bash w tym samym katalogu. Nie zmieniaj polityki systemu.
+
+W każdym terminalu pracuj z `repos/rezerwo-app`. [Zadania REZ-201 do REZ-211](https://github.com/jploskonka/work-ab/issues) są też w [tickets/](repos/rezerwo-app/tickets). Workflow czyta lokalne pliki. Polecenia startowe i testowe dla twojego systemu znajdziesz tutaj, nie w źródłowych opisach zadań.
 
 ## 1. Otwórz szkic PR-a
 
-Przeczytaj [REZ-206](repos/rezerwo-app/tickets/REZ-206.md). Uruchom `claude` w terminalu. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Zatwierdzaj tylko polecenia, które rozumiesz.
+Przeczytaj [REZ-206](https://github.com/jploskonka/work-ab/issues/66). Uruchom `claude` w terminalu. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Zatwierdzaj tylko polecenia, które rozumiesz.
 
-**Jeśli workflow się zatrzyma:** sprawdź `git status` i `git diff HEAD`. Dokończ zadanie z Claude lub skorzystaj z [backup/](backup/README.md). Uruchom `./check.sh all`. Po sukcesie zapisz zmiany w commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
+**Jeśli workflow się zatrzyma:** sprawdź `git status` i `git diff HEAD`. Dokończ zadanie z Claude lub skorzystaj z [backup/](backup/README.md). Powtórz testy z sekcji [Start](#start). Po sukcesie zapisz zmiany w commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
 
 ### Publikacja
 
 Sprawdź ostatni commit, wyniki testów i opis.
 
-```bash
+```sh
 git status --short
 git show HEAD
-cat pr-opis-REZ-206.md
 ```
+
+Otwórz `pr-opis-REZ-206.md` w edytorze.
 
 Opublikuj szkic **tylko raz**. Zachowaj jego adres.
 
-```bash
+```sh
 git push -u origin HEAD
 gh pr create --draft --repo jploskonka/work-ab --base main --head "$(gh api user --jq .login):$(git branch --show-current)" --title "W3: Rezerwo" --body-file pr-opis-REZ-206.md
 ```
@@ -63,8 +84,8 @@ Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom 
 
 ## 5. Powtórz cały przebieg
 
-1. Zostań na tej samej gałęzi. Sprawdź, czy `git status --short` nic nie wypisuje. Uruchom oba widoki i API według [instrukcji](repos/rezerwo-app/tasks/agent-browser.md).
-2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](repos/rezerwo-app/tickets/REZ-210.md).
+1. Zostań na tej samej gałęzi. Sprawdź, czy `git status --short` nic nie wypisuje. Do sprawdzenia tytułów uruchom [oba widoki bez API](repos/rezerwo-app/tasks/agent-browser.md#rez-210--tytuły-kart).
+2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](https://github.com/jploskonka/work-ab/issues/70).
 3. Sprawdź `git show HEAD` i `pr-opis-REZ-210.md`. Na GitHubie **dopisz** treść pliku na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
 4. Zapisz opis. Dopiero teraz wykonaj `git push`.
 5. Sprawdź **Checks**, `triage:*` i `review:*` dla całego PR-a. Czy decyzja Jev się zmieniła? Jeśli CI czeka na zgodę, zgłoś to prowadzącemu. Nie włączaj Actions na forku.

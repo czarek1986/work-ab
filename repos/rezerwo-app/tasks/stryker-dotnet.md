@@ -3,7 +3,7 @@
 1. Poproś Claude o ocenę [testów sal](../api/tests/Rezerwo.Api.Tests/RoomsWeeklyBookingCountTests.cs). Jaki błąd w [RoomsController](../api/src/Rezerwo.Api/Rooms/RoomsController.cs) może przejść niezauważony?
 2. Z `repos/rezerwo-app` uruchom pomiar. Stryker tymczasowo zmienia kod. Jeśli testy nadal przechodzą, mutant przeżył.
 
-```bash
+```sh
 cd api/tests/Rezerwo.Api.Tests
 dotnet tool restore
 dotnet stryker --mutate "Rooms/RoomsController.cs"

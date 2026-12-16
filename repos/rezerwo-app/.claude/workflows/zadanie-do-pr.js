@@ -21,7 +21,7 @@ if (!/^REZ-(20[1-9]|21[01])$/.test(ticket) || (mode && mode !== 'pelny') || extr
 const full = mode === 'pelny'
 const file = `tickets/${ticket}.md`
 const body = `pr-opis-${ticket}.md`
-const check = './check.sh all'
+const check = 'w PowerShell: .\\check.ps1 all, w Bash: ./check.sh all'
 const maxFix = 3
 const local = 'Pracuj z repos/rezerwo-app. Nie przełączaj gałęzi, nie używaj git push ani gh. Nie twórz i nie zmieniaj PR-a, nie scalaj zmian. '
 const noCommit = `${local} Nie twórz commitów. `
@@ -94,7 +94,7 @@ if (!impl?.ok) throw new Error(impl?.opis ?? 'Implementacja: agent nie zwrócił
 const runTests = async () => {
   phase('Test')
   const test = await agent(
-    noCommit + `Uruchom dokładnie ${check}. Nie poprawiaj plików. Zwróć rzeczywisty kod wyjścia i podsumowanie. ` +
+    noCommit + `Wybierz jedno polecenie dla swojej powłoki i uruchom je (${check}). Nie poprawiaj plików. Zwróć rzeczywisty kod wyjścia i podsumowanie. ` +
     'Jeśli nie da się uruchomić sprawdzenia z powodu środowiska lub braku zależności, zwróć blocked=true i opisz przyczynę.',
     { schema: {
       type: 'object',
@@ -123,7 +123,7 @@ const done = await agent(
   local + `Sprawdź git branch --show-current i git rev-parse HEAD. Przerwij bez commita, jeśli gałąź różni się od ${plan.branch} lub HEAD różni się od ${plan.sha}. ` +
   'Dodaj do indeksu wyłącznie pliki bieżącego zadania i zrób jeden lokalny commit. ' +
   `Nie dodawaj zrzutów, plików .env ani opisu do commita. Po udanym commicie zapisz w ${body} tylko sekcję „## ${ticket}” do dopisania do wspólnego opisu PR-a. Nie zmieniaj wcześniejszych opisów. ` +
-  `Napisz po polsku: co się zmieniło, wynik ${check} i co sprawdzono w działaniu. Wskaż faktyczne SHA przed i po. ` +
+  'Napisz po polsku: co się zmieniło, wynik testów i co sprawdzono w działaniu. Wskaż faktyczne SHA przed i po. ' +
   `Wynik lokalnych sprawdzeń: ${test.opis}\n` +
   (full
     ? `Dowód z przeglądarki — porównaj fakty przed i po, podaj kroki oraz lokalne ścieżki (nie wstawiaj zmyślonych linków):\nPrzed: ${before}\nPo: ${after}\n` +
