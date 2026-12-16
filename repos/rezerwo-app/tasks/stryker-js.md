@@ -23,7 +23,7 @@ Po pierwszym uruchomieniu powtarzaj ostatnią komendę z `repos/rezerwo-app/web`
 
 ## Co zobaczysz
 
-Pomiar przed zmianą: około 6 s, 18 zabitych, 2 przeżyły, 0 bez pokrycia. Wynik: 90%.
+Pomiar przed zmianą: około 7 s, 18 zabitych, 2 przeżyły, 0 bez pokrycia. Wynik: 90%.
 
 - Linia 2: usunięcie środka funkcji `formatDate` sprawia, że funkcja nie zwraca daty. Testy ekranu nadal przechodzą.
 - Linia 2: zastąpienie `{ dateStyle: "long" }` pustym obiektem usuwa długi format z nazwą miesiąca. Istniejące testy nie sprawdzają formatu tej daty.
@@ -58,8 +58,8 @@ Skopiuj do opisu PR:
 
 | Pomiar | Zabite | Przeżyły | Bez pokrycia | Wynik | Czas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Przed | 18 | 2 | 0 | 90% | 6 s |
-| Po | 20 | 0 | 0 | 100% | 6 s |
+| Przed | 18 | 2 | 0 | 90% | 7 s |
+| Po | 20 | 0 | 0 | 100% | 5 s |
 
 Jedna asercja na pełnej dacie z polską nazwą miesiąca zabija oba mutanty. Nie zmieniaj kodu produkcyjnego.
 

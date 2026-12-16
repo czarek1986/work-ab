@@ -23,10 +23,10 @@ Po pierwszym uruchomieniu powtarzaj ostatnią komendę z katalogu projektu test�
 
 ## Co zobaczysz
 
-Pomiar przed zmianą: około 37 s, 15 zabitych, 6 przeżyło, 1 bez pokrycia. Wynik: 68,18%. Stryker pominął 4 mutanty w tym pliku.
+Pomiar przed zmianą: około 34 s, 15 zabitych, 6 przeżyło, 1 bez pokrycia. Wynik: 68,18%. Stryker pominął 4 mutanty w tym pliku.
 
 - Linia 42: wymuszenie `null` zamiast listy wyposażenia przechodzi mimo testów filtrujących po wyposażeniu. Filtr sprawdza, które sale wrócą, a nie co zwróci pole `equipment`.
-- Linia 96: usunięcie filtra po czasie zakończenia pozwala zwrócić rezerwacje zakończone przed początkiem dnia w strefie biura. Test sprawdzający tylko, że odpowiedź nie jest pusta, tego nie zauważa.
+- Linia 102: usunięcie filtra po czasie zakończenia pozwala zwrócić rezerwacje zakończone przed początkiem dnia w strefie biura. Test sprawdzający tylko, że odpowiedź nie jest pusta, tego nie zauważa.
 
 ## Zadanie
 
@@ -58,8 +58,8 @@ Skopiuj do opisu PR:
 
 | Pomiar | Zabite | Przeżyły | Bez pokrycia | Wynik | Czas |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Przed | 15 | 6 | 1 | 68,18% | 37 s |
-| Po | 22 | 0 | 0 | 100% | 30 s |
+| Przed | 15 | 6 | 1 | 68,18% | 34 s |
+| Po | 22 | 0 | 0 | 100% | 36 s |
 
 Dwa testy wystarczą: porównaj wyposażenie i flagę aktywności w odpowiedzi, a przy sprawdzaniu dostępności odróżnij rezerwacje kończące się przed północą biura, dokładnie o północy oraz po niej. Nie zmieniaj kodu produkcyjnego.
 
