@@ -57,6 +57,7 @@ const browser = async (when) => {
   const evidence = await agent(
     noCommit + `Zapisz dowód ${when} zmianą dla ${ticket}. Przeczytaj ${file} i tasks/agent-browser.md. ` +
     'Użyj lokalnej aplikacji i danych testowych: API 5078, pracownik 3000 (ID 1), office manager 3001 (ID 7); nadpisz rolę, jeśli tak mówi ticket. ' +
+    'Jeśli uczestnik podał inny port, użyj go zamiast domyślnego. Nie korzystaj z innej aplikacji zajmującej port. ' +
     'Nie zatrzymuj cudzych procesów. Jeśli scenariusz zmienia dane, użyj odrębnej bazy testowej i takich samych danych wyjściowych przed i po. Upewnij się, że aplikacja odpowiada sprawdzanej wersji. ' +
     (ticket === 'REZ-210'
       ? 'Otwórz obie aplikacje w nazwanej sesji agent-browser bez okna. Dla każdej wykonaj get title i zapisz rzeczywisty tytuł w pliku tekstowym; nie rób zrzutów, bo nie pokazują tytułu karty. '

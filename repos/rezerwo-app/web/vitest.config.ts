@@ -8,6 +8,7 @@ export default defineConfig({
     alias: {
       "@rezerwo/api-client": fromRoot("./packages/api-client/src/index.ts"),
       "@rezerwo/date-utils": fromRoot("./packages/date-utils/src/index.ts"),
+      "@rezerwo/ui/src/theme.css": fromRoot("./packages/ui/src/theme.css"),
       "@rezerwo/ui": fromRoot("./packages/ui/src/index.tsx"),
     },
   },

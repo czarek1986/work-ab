@@ -27,7 +27,9 @@ W każdym terminalu pracuj z `repos/rezerwo-app`. [Zadania REZ-201 do REZ-211](r
 
 ## 1. Otwórz pierwszy PR
 
-Przeczytaj [REZ-206](repos/rezerwo-app/tickets/REZ-206.md). Uruchom `claude`. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Po zakończeniu wyjdź z Claude.
+Przeczytaj [REZ-206](repos/rezerwo-app/tickets/REZ-206.md). Uruchom `claude` w terminalu. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Zatwierdzaj tylko polecenia, które rozumiesz.
+
+**Jeśli workflow się zatrzyma:** nie zaczynaj od nowa na zmienionej gałęzi. Sprawdź `git status` i `git diff w3-start`. Dokończ zadanie z Claude. Uruchom `./check.sh all` w terminalu. Po sukcesie zapisz zmiany w lokalnym commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
 
 ### Publikacja
 
