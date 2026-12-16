@@ -9,6 +9,7 @@ bin/
 obj/
 node_modules/
 .next/
+/.agent-browser-shots/
 coverage/
 TestResults/
 *.user
