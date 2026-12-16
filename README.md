@@ -14,7 +14,13 @@ Zainstaluj Docker Compose, GitHub CLI, Claude Code i .NET 10 SDK.
    claude
    ```
 
-## Oddawanie zadań
+## W3: publikowanie zmian
 
-Po pierwszym ćwiczeniu wpisz `/PR` w Claude Code. Sprawdź, czy PR prowadzi do `jploskonka/work-ab:main`. Wysyłaj kolejne zmiany na tę samą gałąź swojego forka.
+Dla każdego zadania pracuj na osobnej gałęzi swojego forka. Wypchnij ją do forka i otwórz szkic PR-a samodzielnie:
+
+```bash
+gh pr create --repo jploskonka/work-ab --base main --head TWÓJ_LOGIN:NAZWA_GAŁĘZI --draft
+```
+
+W W3 nie działa automatyczny grader W2.
 Rooms CI działa w repozytorium warsztatu. Wyniki znajdziesz na karcie **Checks** swojego PR-a. Nie włączaj GitHub Actions na swoim forku. Jeśli PR czeka na zatwierdzenie uruchomienia, zgłoś to prowadzącemu.
