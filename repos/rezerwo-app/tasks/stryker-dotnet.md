@@ -1,5 +1,7 @@
 # Stryker .NET | Czy test wykryje błąd na liście sal?
 
+**Windows na ARM:** sprawdź `dotnet --info`. Jeśli Stryker nie znajduje hosta `X64`, wybierz zainstalowany SDK .NET 10 x64 lub przejdź do [wariantu JS](stryker-js.md).
+
 1. Poproś Claude o ocenę [testów sal](../api/tests/Rezerwo.Api.Tests/RoomsWeeklyBookingCountTests.cs). Jaki błąd w [RoomsController](../api/src/Rezerwo.Api/Rooms/RoomsController.cs) może przejść niezauważony?
 2. Z `repos/rezerwo-app` uruchom pomiar. Stryker tymczasowo zmienia kod. Jeśli testy nadal przechodzą, mutant przeżył.
 

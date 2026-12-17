@@ -45,7 +45,7 @@ npx agent-browser install
 ./check.sh all
 ```
 
-Jeśli polityka firmy blokuje pliki `.ps1`, użyj Git Bash w tym samym katalogu. Nie zmieniaj polityki systemu.
+Jeśli polityka firmy blokuje pliki `.ps1`, użyj Git Bash w tym samym katalogu. Nie zmieniaj polityki systemu. Jeśli Rollup zgłasza brak biblioteki DLL, poproś IT o [Visual C++ Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) dla architektury Node.js (`node -p process.arch`).
 
 **Zanim uruchomisz `claude`, sprawdź oba wyniki:**
 
@@ -88,7 +88,9 @@ Przeczytaj opis własnego PR-a jak recenzent. Zapisz, jakiego dowodu brakuje do 
 
 ## 3. Sprawdź testy
 
-Zacznij od [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Jeśli nie możesz uruchomić Strykera .NET, wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie. Dopisz do opisu PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Ocalały mutant nie zawsze oznacza lukę w testach: mutant równoważny nie zmienia obserwowalnego zachowania. Zapisz opis, potem wykonaj `git push`. To push uruchamia triaż, nie sama edycja opisu.
+1. Zacznij od [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Jeśli Stryker nie działa, wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md). Jeśli oba warianty są niedostępne, wskaż test wykrywający zmianę `a > b` na `a >= b`. Nie raportuj pomiaru, którego nie było.
+2. Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Mutant równoważny nie zmienia zachowania. Nie oznacza luki w testach.
+3. Zapisz testy w commicie. Dopisz do opisu PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Zapisz opis, potem wykonaj `git push`. To push uruchamia triaż, nie sama edycja opisu.
 
 ## 4. Kto musi sprawdzić PR?
 
