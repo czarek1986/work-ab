@@ -2,10 +2,20 @@
 
 Otwórz terminale w `repos/rezerwo-app`. Na Windows użyj PowerShell. Jeśli system blokuje `npm.ps1` lub `npx.ps1`, wpisz `npm.cmd` lub `npx.cmd` zamiast `npm` lub `npx`.
 
-**Ćw. 2, terminal 1:** uruchom API na porcie 5078.
+**Ćw. 2, terminal 1:** uruchom API na porcie 5078 z nową bazą demo. Nie usuwaj istniejącej bazy.
 
-```sh
-dotnet run --project api/src/Rezerwo.Api
+PowerShell:
+
+```powershell
+$db = Join-Path ([System.IO.Path]::GetTempPath()) "rezerwo-w3-$([guid]::NewGuid()).db"
+dotnet run --project api/src/Rezerwo.Api -- "--ConnectionStrings:Default=Data Source=$db"
+```
+
+Bash:
+
+```bash
+db_dir="$(mktemp -d)"
+dotnet run --project api/src/Rezerwo.Api -- "--ConnectionStrings:Default=Data Source=$db_dir/demo.db"
 ```
 
 **Ćw. 2, terminal 2:** uruchom panel managera na porcie 3001.
@@ -26,17 +36,31 @@ NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=7 npm --prefix web run dev --worksp
 
 ## REZ-206 | Panel managera
 
-1. Uruchom `claude`. Poproś: „Użyj agent-browser. Obejrzyj tabelę sal na http://localhost:3001. Co może zmylić managera? Nie zmieniaj kodu ani danych”.
-2. Zacznij nową sesję Claude. Podaj poniższe polecenie:
+W `repos/rezerwo-app` na gałęzi `w3` uruchom `claude`. Wklej:
 
-> Otwórz http://localhost:3001 w nowej sesji agent-browser. W Warszawie porównaj termin sali Wisła z tabelą rezerwacji. Przełącz biuro na Lizbonę. Sprawdź każdą salę. Porównaj wyniki z tickets/REZ-206.md. Utwórz katalog .agent-browser-shots/. W każdym biurze zapisz zrzut samej tabeli sal, np. `screenshot '.grid > :first-child table' .agent-browser-shots/warszawa.png`. Sprawdź oba pliki. Nie zmieniaj danych.
+```text
+Użyj agent-browser w nowej sesji. Otwórz http://localhost:3001 jako office manager (użytkownik ID 7) na świeżej bazie demo. Przeczytaj tickets/REZ-206.md. Wybierz Warszawę. Porównaj następny termin Wisły z tabelą rezerwacji. Oczekuję rezerwacji na jutro od 10:00 do 11:00 czasu Warszawy. Przełącz na Lizbonę. Sprawdź, czy każda sala pokazuje „brak”. Dla każdego biura zapisz zrzut tabeli „Sale biura” w .agent-browser-shots/ (warszawa.png i lizbona.png). Sprawdź, czy oba pliki powstały. Podaj kroki, wynik rzeczywisty, różnice i ścieżki zrzutów. Jeśli nie możesz wykonać kroku, podaj przyczynę. Nie zmieniaj kodu, rezerwacji ani PR-a.
+```
 
-3. Na świeżej bazie w Warszawie Wisła ma jutro rezerwację od 10:00 do 11:00 czasu biura. W Lizbonie każda sala ma wartość „brak”. Jeśli wynik jest inny, opisz różnicę.
-4. Na GitHubie dopisz do opisu PR-a sekcję **Dowód z przeglądarki**. Podaj rolę, kroki, oczekiwany wynik i wynik rzeczywisty. Przeciągnij oba obrazy do opisu. Sprawdź podgląd.
+Na GitHubie dopisz do opisu tego samego PR-a sekcję **Dowód z przeglądarki**. Podaj rolę, kroki, wynik oczekiwany i rzeczywisty. Samodzielnie przeciągnij oba obrazy do opisu. Sprawdź podgląd i zapisz opis.
+
+## Ćw. 5 | Inne zadania z API
+
+Uruchom API jak w ćw. 2. Użyj roli z lokalnej karty zadania. Dla panelu zmień w poleceniu `NEXT_PUBLIC_USER_ID` na `9`, jeśli potrzebujesz administratora zamiast managera. Dla widoku pracownika otwórz nowy terminal:
+
+```powershell
+$env:NEXT_PUBLIC_API_MODE = 'api'
+$env:NEXT_PUBLIC_USER_ID = '1'
+npm.cmd --prefix web run dev --workspace '@rezerwo/booking' -- -p 3000
+```
+
+```bash
+NEXT_PUBLIC_API_MODE=api NEXT_PUBLIC_USER_ID=1 npm --prefix web run dev --workspace @rezerwo/booking -- -p 3000
+```
 
 ## REZ-210 | Tytuły kart
 
-Zatrzymaj API i panel z ćw. 2 (`Ctrl+C`). Do sprawdzenia tytułów nie potrzebujesz API. Otwórz dwa nowe terminale. W każdym uruchom jeden widok:
+Zatrzymaj API i panel z ćw. 2 (`Ctrl+C`). Do sprawdzenia tytułów nie potrzebujesz API. Otwórz dwa nowe terminale w `repos/rezerwo-app`. W PowerShell użyj `npm.cmd` i `npx.cmd` zamiast `npm` i `npx`. W każdym terminalu uruchom jeden widok:
 
 ```sh
 npm --prefix web run dev --workspace '@rezerwo/booking' -- -p 3000

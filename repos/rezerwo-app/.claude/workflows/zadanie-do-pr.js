@@ -23,7 +23,7 @@ const file = `tickets/${ticket}.md`
 const body = `pr-opis-${ticket}.md`
 const check = 'w PowerShell: .\\check.ps1 all, w Bash: ./check.sh all'
 const maxFix = 3
-const local = 'Pracuj z repos/rezerwo-app. Nie przełączaj gałęzi, nie używaj git push ani gh. Nie twórz i nie zmieniaj PR-a, nie scalaj zmian. '
+const local = 'Pracuj z repos/rezerwo-app na gałęzi w3. Nie przełączaj gałęzi, nie używaj git push ani gh. Nie twórz i nie zmieniaj PR-a, nie scalaj zmian. '
 const noCommit = `${local} Nie twórz commitów. `
 const result = {
   type: 'object',
@@ -34,30 +34,34 @@ const result = {
 phase('Plan')
 const plan = await agent(
   noCommit + 'Nic nie zapisuj. Zwróć nazwę bieżącej gałęzi (git branch --show-current) i SHA (git rev-parse HEAD). ' +
-  'Jeśli nie ma bieżącej gałęzi, pracujesz na main lub git status --porcelain zwraca zmiany, zwróć ok=false i opisz problem. ' +
-  `Kontynuuj od bieżącego commita, także po odtworzeniu kroku z backup/. Przeczytaj ${file} i kod. Zwróć plan i przypadki do sprawdzenia. ` +
-  (full ? 'Wskaż scenariusz zmieniony i kontrolny do sprawdzenia przed i po. ' : '') +
+  'Jeśli nie jesteś na w3 lub git status --porcelain zwraca zmiany, zwróć ok=false i opisz problem. ' +
+  `Kontynuuj od bieżącego commita, także po odtworzeniu kroku z backup/. Przeczytaj ${file} i kod. Jeśli zadanie jest już ukończone, zwróć ok=false i opisz co to potwierdza. W innym razie zwróć plan i przypadki do sprawdzenia. ` +
+  (full
+    ? 'Zwróć browser=true tylko jeśli przeglądarka może wykazać zmianę opisaną w zadaniu. Wskaż rolę, dane testowe i scenariusz przed i po. Brak danych lub narzędzi nie oznacza browser=false. '
+    : 'Zwróć browser=false. ') +
   (full && ticket !== 'REZ-210'
-    ? 'Zwróć mutation=js lub dotnet tylko wtedy, gdy plan zmienia plik wskazany odpowiednio w tasks/stryker-js.md lub tasks/stryker-dotnet.md albo test, który bezpośrednio sprawdza jego zmieniane zachowanie. W innych przypadkach zwróć nie. '
+    ? 'Zwróć mutation=dotnet lub js tylko wtedy, gdy plan zmienia plik wskazany w odpowiednim tasks/stryker-*.md lub test bezpośrednio sprawdzający jego zmieniane zachowanie. Jeśli oba cele pasują, wybierz dotnet. Brak narzędzia nie oznacza mutation=nie. Bez związanego celu zwróć nie. '
     : 'Zwróć mutation=nie. '),
   { schema: {
     type: 'object',
-    properties: { ...result.properties, branch: { type: 'string' }, sha: { type: 'string' }, mutation: { type: 'string', enum: ['js', 'dotnet', 'nie'] } },
-    required: [...result.required, 'branch', 'sha', 'mutation'],
+    properties: { ...result.properties, branch: { type: 'string' }, sha: { type: 'string' }, browser: { type: 'boolean' }, mutation: { type: 'string', enum: ['js', 'dotnet', 'nie'] } },
+    required: [...result.required, 'branch', 'sha', 'browser', 'mutation'],
   } })
 if (!plan?.ok) throw new Error(plan?.opis ?? 'Plan: agent nie zwrócił wyniku.')
-if (!plan.branch || plan.branch === 'main' || !/^[0-9a-f]{40}$/.test(plan.sha)) {
+if (plan.branch !== 'w3' || !/^[0-9a-f]{40}$/.test(plan.sha)) {
   throw new Error('Zacznij na swojej gałęzi warsztatowej. Sprawdź git status.')
 }
 log(plan.opis)
-const stryker = full && ticket !== 'REZ-210' && plan.mutation !== 'nie' ? `tasks/stryker-${plan.mutation}.md` : ''
+const needsBrowser = full && (ticket === 'REZ-210' || plan.browser)
+const stryker = full && ticket !== 'REZ-210' && ['js', 'dotnet'].includes(plan.mutation) ? `tasks/stryker-${plan.mutation}.md` : ''
 
 // W trybie pełnym dowód „przed” musi powstać zanim agent zmieni kod.
 const browser = async (when) => {
   phase('Dowody')
   const evidence = await agent(
     noCommit + `Zapisz dowód ${when} zmianą dla ${ticket}. Przeczytaj ${file} i tasks/agent-browser.md. ` +
-    'Użyj lokalnej aplikacji i danych testowych: API 5078, pracownik 3000 (ID 1), office manager 3001 (ID 7); nadpisz rolę, jeśli tak mówi ticket. ' +
+    'Użyj tylko widoków, API i danych testowych potrzebnych w tym zadaniu. Domyślne porty: API 5078, pracownik 3000 (ID 1), office manager 3001 (ID 7). Dobierz tryb API lub bez API oraz rolę według zadania. ' +
+    'Użyj gotowych serwerów uczestnika, jeśli odpowiadają sprawdzanej wersji. Uruchom samodzielnie tylko brakujące serwery z istniejących zależności i zakończ wyłącznie własne procesy. Nie instaluj zależności. ' +
     'Jeśli uczestnik podał inny port, użyj go zamiast domyślnego. Nie korzystaj z innej aplikacji zajmującej port. ' +
     'Nie zatrzymuj cudzych procesów. Jeśli scenariusz zmienia dane, użyj odrębnej bazy testowej i takich samych danych wyjściowych przed i po. Upewnij się, że aplikacja odpowiada sprawdzanej wersji. ' +
     (ticket === 'REZ-210'
@@ -65,7 +69,7 @@ const browser = async (when) => {
       : `Użyj osobnej nazwanej sesji agent-browser bez okna. Wykonaj scenariusz z planu: ${plan.opis}\n` +
         'Zapisz snapshot i, jeśli pokazuje wynik, niepusty zrzut z selektorem body. ') +
     `Zapisuj pliki dowodu tylko w ignorowanym .agent-browser-shots/${ticket}/${when}/; zamknij własną sesję. ` +
-    'Nie zmieniaj kodu ani testów. Zwróć fakty: rolę, kroki, oczekiwanie, obserwację i lokalne ścieżki. Jeśli zabrakło danych lub narzędzi, zwróć ok=false z przyczyną. Nie wymyślaj wyniku.',
+    'Nie zmieniaj kodu ani testów. Zwróć fakty: rolę, kroki, oczekiwanie, obserwację i lokalne ścieżki. Jeśli nie można wykonać kroku, zwróć ok=false i podaj konkretną przyczynę, np. polecenie które nie działa, brakujące dane lub zajęty port. Nie wymyślaj wyniku.',
     { label: `Przeglądarka: ${when}`, schema: result })
   return evidence?.ok ? evidence.opis : `Nie sprawdzono: ${evidence?.opis ?? 'agent nie zwrócił wyniku.'}`
 }
@@ -74,12 +78,12 @@ const mutations = async (when) => {
   const evidence = await agent(
     noCommit + `Przeczytaj ${stryker} i wykonaj opisany tam pomiar ${when} zmianą na jednym wskazanym pliku. ` +
     (when === 'po' ? `Sprawdź git diff ${plan.sha}. Jeżeli bieżące zadanie nie zmienia wskazanego pliku ani testu jego zachowania, pomiń pomiar. ` : '') +
-    'Nie wykonuj zadań z laboratorium ani nie zmieniaj kodu czy testów. Uruchom to samo polecenie przed i po. Zwróć faktyczne wyniki: plik, zabite, przeżyły, bez pokrycia i co z tego wynika dla zmiany. ' +
+    'Nie wykonuj zadań z laboratorium ani nie zmieniaj kodu czy testów. Uruchom to samo polecenie przed i po. Nie zastępuj nieudanego pomiaru pomiarem innego pliku. Zwróć faktyczne wyniki: plik, zabite, przeżyły, bez pokrycia i co z tego wynika dla zmiany. Ocalały mutant może być równoważny; nie uznawaj go za lukę bez różnicy w zachowaniu. ' +
     'Nie przepisuj pomiaru referencyjnego. Jeśli nie uruchomiono pomiaru, zwróć ok=false i konkretną przyczynę.',
     { label: `Stryker: ${when}`, schema: result })
   return evidence?.ok ? evidence.opis : `Nie zmierzono: ${evidence?.opis ?? 'agent nie zwrócił wyniku.'}`
 }
-const before = full ? await browser('przed') : ''
+const before = needsBrowser ? await browser('przed') : ''
 const mutBefore = stryker ? await mutations('przed') : ''
 
 phase('Implementacja')
@@ -116,7 +120,7 @@ for (let retry = 1; test.exitCode !== 0 && retry <= maxFix; retry++) {
 }
 if (test.exitCode !== 0) throw new Error(`Sprawdzenia nie przeszły po ${maxFix} poprawkach:\n${test.opis}`)
 
-const after = full ? await browser('po') : ''
+const after = needsBrowser ? await browser('po') : ''
 const mutAfter = stryker ? await mutations('po') : ''
 phase('Commit i opis')
 const done = await agent(
@@ -126,8 +130,9 @@ const done = await agent(
   'Napisz po polsku: co się zmieniło, wynik testów i co sprawdzono w działaniu. Wskaż faktyczne SHA przed i po. ' +
   `Wynik lokalnych sprawdzeń: ${test.opis}\n` +
   (full
-    ? `Dowód z przeglądarki — porównaj fakty przed i po, podaj kroki oraz lokalne ścieżki (nie wstawiaj zmyślonych linków):\nPrzed: ${before}\nPo: ${after}\n` +
-      (stryker ? `Stryker — jeśli cel jest związany ze zmianą, porównaj pomiary; w przeciwnym razie nie cytuj pomiarów:\nPrzed: ${mutBefore}\nPo: ${mutAfter}\n` : 'Stryker: nie dotyczy; brak zmiany zachowania badanego przez cele laboratorium.\n')
+    ? (needsBrowser ? `Dowód z przeglądarki - porównaj fakty przed i po, podaj kroki oraz lokalne ścieżki. Zrzuty dołączy uczestnik:\nPrzed: ${before}\nPo: ${after}\n` : '') +
+      (stryker ? `Stryker - jeśli cel jest związany ze zmianą, podaj wykonane pomiary i przyczyny ich braku. Porównaj tylko dwa pomiary tego samego pliku. Jeśli końcowy diff nie dotyczy celu, pomiń oba wyniki:\nPrzed: ${mutBefore}\nPo: ${mutAfter}\n` : '') +
+      'Pomiń dowody, które nie dotyczą zadania. Dla istotnych sprawdzeń, których nie wykonano, zachowaj konkretną przyczynę.\n'
     : 'Napisz wprost, że tryb podstawowy nie sprawdzał przeglądarki ani mutacji.\n') +
   'Zwróć ok=true tylko po udanym commicie i zapisaniu opisu. Podaj SHA i ścieżkę opisu. Publikacja należy do uczestnika.',
   { schema: result })

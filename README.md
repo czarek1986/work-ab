@@ -1,6 +1,11 @@
 # W3 A/B | Od zadania do decyzji o PR-ze
 
-Pracujesz samodzielnie. **Jedna gałąź, jeden szkic PR-a przez cały warsztat.** Kontynuuj od wyniku poprzedniego ćwiczenia. Jeśli czegoś brakuje, uzupełnij tylko ten krok z [backup/](backup/README.md). Nie scalaj PR-a.
+Pracujesz samodzielnie. Masz 240 minut. **Jedna gałąź `w3`, jeden szkic PR-a przez cały warsztat.** Kontynuuj od wyniku poprzedniego ćwiczenia. Jeśli czegoś brakuje, uzupełnij tylko ten krok z [backup/](backup/README.md). Nie scalaj PR-a.
+
+- [`backup/`](backup/README.md) - brakujące kroki.
+- [`repos/rezerwo-app/`](repos/rezerwo-app) - aplikacja. Tu uruchamiaj polecenia warsztatu i Claude.
+- [`tickets/`](repos/rezerwo-app/tickets) - lokalne opisy REZ-201 do REZ-211.
+- [`.claude/workflows/`](repos/rezerwo-app/.claude/workflows) - workflow `/zadanie-do-pr`.
 
 ## Start
 
@@ -42,13 +47,20 @@ npx agent-browser install
 
 Jeśli polityka firmy blokuje pliki `.ps1`, użyj Git Bash w tym samym katalogu. Nie zmieniaj polityki systemu.
 
-W każdym terminalu pracuj z `repos/rezerwo-app`. [Zadania REZ-201 do REZ-211](https://github.com/jploskonka/work-ab/issues) są też w [tickets/](repos/rezerwo-app/tickets). Workflow czyta lokalne pliki. Polecenia startowe i testowe dla twojego systemu znajdziesz tutaj, nie w źródłowych opisach zadań.
+**Zanim uruchomisz `claude`, sprawdź oba wyniki:**
+
+```sh
+pwd
+git branch --show-current
+```
+
+Ścieżka musi kończyć się na `repos/rezerwo-app` (Windows: `repos\rezerwo-app`), a gałąź to `w3`, nie `main`. W każdym terminalu użyj tego samego katalogu. Nie klonuj ponownie.
 
 ## 1. Otwórz szkic PR-a
 
 Przeczytaj [REZ-206](https://github.com/jploskonka/work-ab/issues/66). Uruchom `claude` w terminalu. Wpisz `/zadanie-do-pr REZ-206`. Sprawdź przebieg w `/workflows`. Zatwierdzaj tylko polecenia, które rozumiesz.
 
-**Jeśli workflow się zatrzyma:** sprawdź `git status` i `git diff HEAD`. Dokończ zadanie z Claude lub skorzystaj z [backup/](backup/README.md). Powtórz testy z sekcji [Start](#start). Po sukcesie zapisz zmiany w commicie. W `pr-opis-REZ-206.md` (ćw. 5: `pr-opis-REZ-210.md`) opisz zmianę, wynik testów i to, czego nie sprawdzono.
+**Jeśli workflow się zatrzyma:** sprawdź `git status` i `git diff HEAD`. Dokończ zadanie z Claude lub skorzystaj z [backup/](backup/README.md). Powtórz testy z sekcji [Start](#start). Po sukcesie zapisz zmiany w commicie. W `pr-opis-REZ-206.md` opisz zmianę, wynik testów i to, czego nie sprawdzono. W ćw. 5 użyj numeru wybranego zadania w nazwie pliku.
 
 ### Publikacja
 
@@ -76,16 +88,24 @@ Przeczytaj opis własnego PR-a jak recenzent. Zapisz, jakiego dowodu brakuje do 
 
 ## 3. Sprawdź testy
 
-Wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md) albo [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie. Dopisz do opisu PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Zapisz opis, potem wykonaj `git push`. To push uruchamia triaż, nie sama edycja opisu.
+Zacznij od [.NET](repos/rezerwo-app/tasks/stryker-dotnet.md). Jeśli nie możesz uruchomić Strykera .NET, wybierz [JS](repos/rezerwo-app/tasks/stryker-js.md). Zmień tylko testy. Porównaj dwa pomiary na tym samym pliku. Zapisz testy w commicie. Dopisz do opisu PR-a sekcję **Stryker**: plik, wynik przed i po, wykryty błąd. Ocalały mutant nie zawsze oznacza lukę w testach: mutant równoważny nie zmienia obserwowalnego zachowania. Zapisz opis, potem wykonaj `git push`. To push uruchamia triaż, nie sama edycja opisu.
 
 ## 4. Kto musi sprawdzić PR?
 
-Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom ryzyka i wymaganą liczbę recenzentów. Porównaj swoje decyzje z [regułami](.github/triage-rules.md) i etykietami Jev. Zmień jedną regułę na papierze. Czy zmienia ona ocenę twojego PR-a z ćwiczenia 1?
+Oceń trzy zmiany ze slajdu bez podglądania etykiet. Dla każdej zapisz poziom ryzyka i liczbę recenzentów.
+
+Dopiero teraz otwórz [A](https://github.com/jploskonka/work-ab/pull/59), [B](https://github.com/jploskonka/work-ab/pull/60) i [C](https://github.com/jploskonka/work-ab/pull/57). Porównaj swoje decyzje z [regułami](.github/triage-rules.md) i etykietami Jev. Zmień jedną regułę na papierze. Czy zmienia ona ocenę twojego PR-a?
+
+Po warsztacie: [jak zespół Claude Code dobiera review do ryzyka](https://claude.dev/blog/solving-code-review-at-anthropic/).
 
 ## 5. Powtórz cały przebieg
 
-1. Zostań na tej samej gałęzi. Sprawdź, czy `git status --short` nic nie wypisuje. Do sprawdzenia tytułów uruchom [oba widoki bez API](repos/rezerwo-app/tasks/agent-browser.md#rez-210--tytuły-kart).
-2. Uruchom `claude` i wpisz `/zadanie-do-pr REZ-210 pelny`. Porównaj oba tytuły kart z [REZ-210](https://github.com/jploskonka/work-ab/issues/70).
-3. Sprawdź `git show HEAD` i `pr-opis-REZ-210.md`. Na GitHubie **dopisz** treść pliku na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
+1. Kontynuuj od wyniku poprzedniego ćwiczenia albo uzupełnij brakujący krok z [backup/](backup/README.md). Zostań na `w3`. `git status --short` nie może pokazywać zmian.
+2. Wybierz inne, nieukończone [zadanie z puli](https://github.com/jploskonka/work-ab/issues). Przeczytaj jego [lokalną kartę](repos/rezerwo-app/tickets).
+   - Szybki wariant: [REZ-210](https://github.com/jploskonka/work-ab/issues/70). Uruchom [oba widoki bez API](repos/rezerwo-app/tasks/agent-browser.md#rez-210--tytuły-kart). W Claude wpisz `/zadanie-do-pr REZ-210 pelny`.
+   - Inne zadanie: podstaw jego numer w poleceniu. Jeśli potrzebujesz [widoków z API](repos/rezerwo-app/tasks/agent-browser.md#ćw-5--inne-zadania-z-api), użyj danych i roli z lokalnej karty. Sprawdź kryteria zadania.
+3. Sprawdź `git show HEAD` i `pr-opis-REZ-<numer>.md`. Na GitHubie **dopisz** treść pliku i własne dowody na końcu opisu tego samego PR-a. Zachowaj poprzednie wyniki i zrzuty.
 4. Zapisz opis. Dopiero teraz wykonaj `git push`.
 5. Sprawdź **Checks**, `triage:*` i `review:*` dla całego PR-a. Czy decyzja Jev się zmieniła? Jeśli CI czeka na zgodę, zgłoś to prowadzącemu. Nie włączaj Actions na forku.
+
+Opcjonalnie powtórz przebieg poza warsztatem, w osobnym repozytorium, do którego masz uprawnienia. Nie używaj wewnętrznych danych. Nie dodawaj tego wyniku do warsztatowego PR-a.
